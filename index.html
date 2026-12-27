@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>けすじーの森</title>
+<meta name="claude:search" content="けすじーの森。住民がほぼ全員けすじーの、のんびり暮らす3Dの生活ゲーム。釣り、虫とり、化石掘り、花、家のローンともようがえ、博物館への寄贈を楽しみ、ゲームセンターではミニゲーム8本も遊べる。時間と季節は本物の時計と連動し、ひとりでもふたりでも遊べる。森ぐらし、スローライフ、どうぶつの村系パロディ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="title">
+<canvas id="cv" aria-label="けすじーの森のゲーム画面"></canvas>
+<div id="floats"></div>
+<div id="hud">
+  <div id="clock"><b id="time">0:00</b><span id="date"></span></div>
+  <div id="purse"><i></i><b id="money">0</b><span>スジ</span><em id="boost" hidden>足が軽い</em></div>
+  <button id="tool" hidden></button>
+  <nav id="btns"></nav>
+</div>
+<button id="prompt" tabindex="-1" hidden></button><button id="prompt2" tabindex="-1" hidden></button>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="pad"><button id="tq" tabindex="-1">もち<br>かえ</button><button id="tb" tabindex="-1">道具</button><button id="ta" tabindex="-1">決定</button></div>
+<div id="place" aria-live="polite"></div><div id="lyric" hidden></div>
+<div id="toast" aria-live="polite"></div><div id="stamps" aria-live="polite"></div>
+<div id="decor"></div><div id="star"></div><div id="camera"></div><div id="cup" hidden></div><div id="hosp" hidden></div><div id="hint" hidden></div><div id="taiso" hidden></div>
+<div id="wins"></div>
+<div id="dlg" role="dialog" aria-live="polite"><div id="dopt"></div><div class="bub"><b id="dname"></b><div id="dic"></div><p id="dtext"></p><i id="dnext" hidden></i></div></div>
+<main id="title">
+  <h1><span>けすじー</span><small>の</small><span>森</span></h1>
+  <p class="sub">住民、ほぼ全員けすじー。</p>
+  <div id="load"><p id="ltext">森を、読みこんでいます</p><div id="bar"><i></i></div></div>
+  <div id="start"><button id="cont" hidden><b>つづきから</b><small id="contx"></small></button><button id="new"><b>はじめから</b></button></div>
+  <div id="who" hidden><p>だれで、暮らす？<span id="warn" hidden>（いまの森は、上書きされます）</span></p><div><button id="whom"><img alt=""><b>めっし</b></button><button id="whok"><img alt=""><b>けすじー</b></button></div><button id="back">もどる</button></div>
+</main>
+<div id="credits"></div>
+<div id="fade"></div>
+<div id="game"><header><b id="gname"></b><span id="gkeys"></span><button id="gquit">やめて森へ帰る</button></header><p id="gload">筐体に、100スジ玉を入れています……</p></div>
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/media.js"></script>
+<script src="assets/faces.js"></script>
+<script src="js/core.js"></script>
+<script src="js/items.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/text.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/more.js"></script>
+<script src="js/hosp.js"></script>
+<script src="js/noodle.js"></script>
+<script src="js/isle.js"></script>
+<script src="js/fest.js"></script>
+<script src="js/hide.js"></script>
+<script src="js/sumo.js"></script>
+<script src="js/home.js"></script>
+<script src="js/snow.js"></script>
+<script src="js/yearend.js"></script>
+<script src="js/matsuri.js"></script>
+<script src="js/board.js"></script>
+<script src="js/paper.js"></script>
+<script src="js/kart.js"></script>
+<script src="js/taiko.js"></script>
+<script src="js/farm.js"></script>
+<script src="js/diy.js"></script>
+<script src="js/deco.js"></script>
+<script src="js/fire.js"></script>
+<script src="js/path.js"></script>
+<script src="js/rate.js"></script>
+<script src="js/karte.js"></script>
+<script src="js/pet.js"></script>
+<script src="js/kaji.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/puri.js"></script>
+<script src="js/memo.js"></script>
+<script src="js/haori.js"></script>
+<script src="js/demae.js"></script>
+<script src="js/nushi.js"></script>
+<script src="js/sugo.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/oly.js"></script>
+<script src="js/dive.js"></script>
+<script src="js/gacha.js"></script>
+<script src="js/kohaku.js"></script>
+<script src="js/melody.js"></script>
+<script src="js/tv.js"></script>
+<script src="js/ishin.js"></script>
+<script src="js/kbat.js"></script>
+<script src="js/honor.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/chatter.js"></script>
+<script src="js/free.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

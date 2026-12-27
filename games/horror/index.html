@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>BIOHAZARD: K-CITY INCIDENT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="canvas3d"></canvas>
+
+    <!-- 戦闘HUD -->
+    <div id="hud" class="hidden">
+      <div id="crosshair"><i></i><i></i><i></i><i></i><b></b>
+        <svg id="reload-ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="sweet" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg>
+      </div>
+      <div id="hit-marker"><i></i><i></i></div>
+      <div id="hurt-dir"></div>
+      <div id="marker"><span></span></div>
+
+      <div id="objective">
+        <div id="obj-room"></div>
+        <div id="obj-text"></div>
+      </div>
+      <canvas id="minimap" width="300" height="300"></canvas>
+
+      <div id="boss-bar" class="hidden"><div id="boss-name"></div><div class="bar"><i id="boss-fill"></i></div><div id="boss-note"></div></div>
+
+      <div id="vitals" title="クリック / タップでクイック回復 [H]">
+        <div class="v-row"><span id="status-text">FINE</span><canvas id="ecg-canvas" width="220" height="56"></canvas></div>
+        <div class="bar hp"><i id="hp-ghost"></i><i id="hp-fill"></i></div>
+        <div class="bar st"><i id="st-fill"></i></div>
+        <div class="v-foot"><span id="heal-count"></span><span id="focus-label">集中</span><div class="bar fc"><i id="fc-fill"></i></div></div>
+      </div>
+
+      <div id="weapon-box" title="クリック / タップで武器切替">
+        <img id="weapon-img" alt="">
+        <div class="w-main"><div id="weapon-name"></div><div class="w-ammo"><span id="ammo-cur">15</span><span class="w-res">/ <span id="ammo-res">30</span></span></div></div>
+        <div class="bar gun"><i id="gun-fill"></i></div>
+        <div id="gun-sub"></div>
+      </div>
+
+      <div id="interaction-prompt"></div>
+      <div id="toast-list"></div>
+      <div id="banner"></div>
+      <div id="control-guide"></div>
+    </div>
+
+    <div id="subtitle-box"></div>
+
+    <!-- スマホ用タッチ操作 -->
+    <div id="touch-controls">
+      <div id="touch-stick-zone"><div id="touch-stick"><div id="touch-stick-knob"></div></div></div>
+      <div id="touch-buttons">
+        <button id="tbtn-fire" class="tbtn">射撃</button>
+        <button id="tbtn-aim" class="tbtn">構え</button>
+        <button id="tbtn-dodge" class="tbtn">回避</button>
+        <button id="tbtn-melee" class="tbtn">近接</button>
+        <button id="tbtn-action" class="tbtn">調べる</button>
+        <button id="tbtn-reload" class="tbtn">装填</button>
+        <button id="tbtn-focus" class="tbtn">集中</button>
+        <button id="tbtn-turn" class="tbtn">反転</button>
+      </div>
+      <div id="touch-top"><button id="tbtn-inv" class="tbtn">持ち物</button><button id="tbtn-pause" class="tbtn">メニュー</button></div>
+    </div>
+    <div id="rotate-hint">スマホを横向きにしてプレイしてください</div>
+
+    <div id="cutscene-overlay"><div class="letterbox-top"></div><div class="letterbox-bottom"><div id="cutscene-caption"></div><div class="cs-skip">[Space / タップ] スキップ</div></div></div>
+    <div id="door-transition"><div class="door-hall"><div class="door-leaf left"><i></i><i></i></div><div class="door-leaf right"><i></i><i></i></div></div></div>
+
+    <!-- タイトル -->
+    <div id="title-screen" class="screen">
+      <div class="title-col">
+        <h1>BIOHAZARD</h1>
+        <p class="title-sub">K-CITY INCIDENT<span>廃病院の悪夢</span></p>
+        <nav id="title-menu">
+          <button id="continue-btn" class="menu-btn hidden">つづきから<small id="continue-info"></small></button>
+          <button id="start-btn" class="menu-btn" disabled>読み込み中</button>
+          <button id="title-settings-btn" class="menu-btn">設定</button>
+          <button id="debug-start-btn" class="menu-btn minor" disabled>デバッグモード（体力0で全回復）</button>
+        </nav>
+        <nav id="difficulty-menu" class="hidden">
+          <p class="menu-head">難易度を選択</p>
+          <button class="menu-btn" data-diff="easy">EASY<small>被ダメージ少なめ、物資多め</small></button>
+          <button class="menu-btn" data-diff="normal">NORMAL<small>標準の手応え</small></button>
+          <button class="menu-btn" data-diff="hard">HARD<small>敵が頑丈で素早い</small></button>
+          <button class="menu-btn minor" id="diff-back">戻る</button>
+        </nav>
+      </div>
+      <div class="load-bar"><i id="load-fill"></i></div>
+    </div>
+
+    <!-- プロローグ -->
+    <div id="prologue" class="screen hidden">
+      <div class="prologue-text">
+        <p>2026年、秋。</p>
+        <p><b>めっし</b>のスマートフォンに届いた、親友<b>けすじー</b>からの途切れ途切れの不可解なメッセージ。</p>
+        <p class="quote">『…タ…ス…ケ…テ… 福岡県K市… 廃病院の… 地下に……』</p>
+        <p>胸騒ぎを覚えためっしが現地へ駆けつけると、鬱蒼とした山中に佇む不気味な廃病院。突如、背後から迫る異形の生物に追われ、めっしは正面玄関へと逃げ込んだ。</p>
+        <p>そこで待っていたのは、変わり果てた姿のけすじー、そして増殖するクローンと異形のキメラだった。</p>
+      </div>
+      <button id="prologue-btn" class="menu-btn center">病院へ入る</button>
+    </div>
+
+    <!-- ポーズ／設定 -->
+    <div id="pause-screen" class="screen panel-screen hidden">
+      <div class="panel narrow">
+        <header><h2 id="pause-title">一時停止</h2></header>
+        <div id="settings-body"></div>
+        <div id="pause-keys"></div>
+        <footer><button id="resume-btn" class="btn primary">ゲームに戻る</button><button id="quit-btn" class="btn">タイトルへ戻る</button></footer>
+      </div>
+    </div>
+
+    <!-- 持ち物 -->
+    <div id="inventory-modal" class="screen panel-screen hidden">
+      <div class="panel">
+        <header><h2>持ち物</h2><div class="tabs"><button data-tab="items" class="on">アイテム</button><button data-tab="files">ファイル</button></div><button id="inv-close-btn" class="btn">閉じる</button></header>
+        <div class="inv-body"><div id="inv-grid"></div><aside id="inv-detail"></aside></div>
+      </div>
+    </div>
+
+    <!-- 強化台 -->
+    <div id="bench-screen" class="screen panel-screen hidden">
+      <div class="panel"><header><h2>武器強化台</h2><div id="bench-dna"></div><button id="bench-close-btn" class="btn">閉じる</button></header><div id="bench-list"></div></div>
+    </div>
+
+    <!-- 重要アイテム入手／ファイル -->
+    <div id="item-get-modal" class="screen hidden"><div class="get-card"><img id="item-get-img" alt=""><div><p class="get-head">入手した</p><h2 id="item-get-name"></h2><p id="item-get-desc"></p><button id="item-get-ok-btn" class="btn primary">戻る</button></div></div></div>
+    <div id="file-modal" class="screen hidden"><article class="paper"><h2 id="file-title"></h2><div id="file-body"></div><button id="file-ok-btn" class="btn">閉じる</button></article></div>
+
+    <!-- ゲームオーバー -->
+    <div id="game-over-screen" class="screen hidden">
+      <h1>YOU DIED</h1>
+      <p id="game-over-chapter-msg"></p>
+      <button id="retry-room-btn" class="menu-btn center">この部屋の入口からやり直す</button>
+      <button id="retry-btn" class="menu-btn center minor">チャプターの最初からやり直す</button>
+    </div>
+
+    <!-- エンディング -->
+    <div id="ed-movie-overlay" class="hidden"><video id="ed-video" src="assets/video/ending.mp4" playsinline preload="none"></video><button id="ed-skip-btn" class="btn">スキップ [Space / タップ]</button></div>
+    <div id="clear-screen" class="screen hidden">
+      <h1>MISSION ESCAPED</h1>
+      <div id="result-box"></div>
+      <div class="row"><button id="replay-ed-btn" class="btn">エンディングを再生</button><button id="again-btn" class="btn primary">タイトルへ戻る</button></div>
+    </div>
+  </div>
+
+  <script src="assets/libs/three.min.js"></script>
+  <script src="assets/libs/GLTFLoader.js"></script>
+  <script src="assets/libs/SkeletonUtils.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/post.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemy.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/touch.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => { new GameApp().init(); });
+  </script>
+</body>
+</html>

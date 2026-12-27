@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>麺処けすじー</title>
+<meta name="claude:search" content="二人で遊べる3Dのラーメン屋アクションゲーム。麺をゆで、具を切り、丼を仕上げて、変わった客に時間内に届ける協力料理ゲーム。1人プレイではAIの相棒が手伝う。5日間の営業と無限営業。キーボード、ゲームパッド、スマホのタッチ操作に対応。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="world"></div>
+
+<header id="hud" hidden>
+  <div id="day"></div>
+  <div id="sales"><b id="money">¥0</b><div id="goal"><i></i><s></s><s></s><s></s></div></div>
+  <div id="clock"></div>
+  <button id="pauseB" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+</header>
+<div id="combo" hidden></div>
+<div id="news" role="status"></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tb">作業</button><button id="ta">取る<br>置く</button></div>
+
+<section id="title" class="scr">
+  <h1 aria-label="麺処 けすじー"><span>麺<br>処</span><span>け</span><span>す</span><span>じ</span><span>ー</span></h1>
+  <div class="menu">
+    <p id="loading">仕込み中…</p>
+    <div id="modes" hidden>
+      <button data-m="2p" class="big">ふたりで営業</button>
+      <div class="row"><button data-m="1k">けすじーで営業</button><button data-m="1m">めっしで営業</button></div>
+      <p>ひとりのときは、相棒が皿洗いと配膳と仕込みをします。</p>
+      <p id="turn">画面を横にすると大きく遊べます。</p>
+    </div>
+  </div>
+</section>
+
+<section id="days" class="scr dim" hidden><div class="card"><h2>どの日を営業する？</h2><div id="dayList"></div><button class="sub" data-back>もどる</button></div></section>
+
+<section id="story" class="scr dim" hidden><div class="card wide"><h2 id="stTitle"></h2><div id="talk"></div><div id="how"></div><p id="tip"></p><button id="open" class="big">のれんを出す</button></div></section>
+
+<section id="pause" class="scr dim" hidden><div class="card"><h2>休憩中</h2><button id="resume" class="big">営業にもどる</button><button id="again">この日をやり直す</button><button id="mute">音を消す</button><button class="sub" data-back>店じまいしてタイトルへ</button></div></section>
+
+<section id="result" class="scr dim" hidden><div class="card"><h2 id="rTitle"></h2><div id="rStars"></div><p id="rMoney"></p><dl id="rList"></dl><button id="next" class="big">次の日へ</button><button id="retry">この日をやり直す</button><button class="sub" data-back>タイトルへ</button></div></section>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="assets/SkeletonUtils.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/media.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

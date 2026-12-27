@@ -1,0 +1,57 @@
+:root{--navy:#1f3470;--deep:#141a33;--red:#d63a22;--paper:#fff3d4;--ink:#241a14;--k:#ff6a4a;--m:#36c5e8;--d:"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif;--b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:500 16px/1.6 var(--b);touch-action:none;user-select:none;-webkit-user-select:none}
+#c,#world{position:fixed;inset:0;width:100%;height:100%}#world{overflow:hidden;pointer-events:none}
+button{font:800 17px/1.3 var(--b);color:var(--paper);background:var(--navy);border:0;border-radius:10px;min-height:48px;padding:10px 20px;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{background:var(--red);font-size:21px;min-height:58px}.sub{background:none;color:inherit;text-decoration:underline;font-weight:500}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto;touch-action:pan-y}
+.dim{background:rgba(12,14,32,.62);padding:16px}
+.card{margin:auto;background:var(--paper);border-radius:14px;padding:22px 26px;width:min(440px,100%);display:grid;gap:12px;text-align:center}
+.card.wide{width:min(760px,100%)}
+h2{font:400 30px/1.2 var(--d);margin:0;color:var(--navy)}
+/* のれんのタイトル */
+#title{justify-content:space-between;pointer-events:none}#title button{pointer-events:auto}
+h1{margin:0;display:flex;gap:4px;width:min(860px,96vw);border-top:12px solid #5a3a22;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+h1 span{flex:1;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 22%),var(--navy);color:#fff;font:400 clamp(40px,min(12vw,14vh),104px)/1 var(--d);text-align:center;padding:.22em 0 .3em;transform-origin:top;animation:sway 3.4s ease-in-out infinite alternate;display:grid;place-content:center}
+h1 span:first-child{font-size:clamp(22px,min(6.4vw,7.4vh),56px);line-height:1.02;background-color:var(--red)}
+h1 span:nth-child(2n){animation-delay:-1.3s}h1 span:nth-child(3n){animation-delay:-2.2s}
+@keyframes sway{from{transform:perspective(500px) rotateX(-5deg)}to{transform:perspective(500px) rotateX(7deg)}}
+.menu{width:min(520px,94vw);margin:16px auto max(18px,3vh);text-align:center;color:#fff}
+.menu p{margin:10px 0 0;text-shadow:0 1px 4px #000,0 0 12px #000}#modes{display:grid;gap:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#loading{font:400 22px var(--d)}
+#turn{display:none}@media(max-aspect-ratio:1/1){#turn{display:block}}
+/* 営業日えらび */
+#dayList{display:grid;gap:8px}#dayList button{display:flex;justify-content:space-between;align-items:center;text-align:left}#dayList button:disabled{opacity:.35;cursor:default}#dayList svg{width:20px;height:20px}
+/* 会話 */
+#talk{display:grid;gap:6px;text-align:left}#talk p{margin:0;padding:7px 14px;border-radius:12px;width:fit-content;max-width:88%;background:#fff}#talk p b{font-weight:800;margin-right:.7em}#talk .k b{color:#c5351c}#talk .m{justify-self:end}#talk .m b{color:#1277a0}#talk .s{background:#dcefc9}#talk .s b{color:#3f7a22}
+#tip{margin:0;font-weight:800;text-align:left}
+#how{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:15px}#how:empty{display:none}#how b{font-weight:800}
+kbd{display:inline-block;min-width:26px;padding:0 7px;margin:0 2px;border-radius:6px;background:var(--navy);color:#fff;font:800 14px/26px var(--b);text-align:center}
+/* 営業中 */
+#hud{position:fixed;top:8px;left:10px;right:10px;display:flex;align-items:flex-start;gap:10px;color:#fff;pointer-events:none}
+#hud button{pointer-events:auto;min-height:44px;width:44px;padding:10px}#hud svg{width:24px;fill:#fff;display:block}
+#day,#clock{white-space:nowrap}#day{font:400 16px/26px var(--d);background:var(--navy);padding:9px 14px;border-radius:10px}#clock{font:400 26px/26px var(--d);background:var(--navy);padding:9px 14px;border-radius:10px;margin-left:auto}#clock.hot{background:var(--red)}
+#sales{background:var(--navy);border-radius:10px;padding:5px 14px 9px;min-width:190px}#money{display:block;font:400 21px/1.1 var(--d)}#goal{position:relative;height:7px;background:#0c1330;border-radius:4px}#goal i{display:block;height:100%;width:0;background:#ffcf5a;border-radius:4px;transition:width .3s}#goal s{position:absolute;top:-3px;width:3px;height:13px;background:#fff;border-radius:2px}
+#combo{position:fixed;left:14px;top:62px;color:#fff;font:400 24px var(--d);text-shadow:0 2px 0 var(--red),0 3px 10px #000}
+#news{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:92vw}#news p{margin:0;padding:8px 18px;background:var(--red);color:#fff;font:400 20px/1.3 var(--d);border-radius:10px;animation:pop .25s}#news p.calm{background:var(--navy)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#world>*{position:absolute;left:0;top:0;will-change:transform}
+.tk{width:80px;margin:-64px 0 0 -40px;background:var(--paper);border-radius:9px;padding:4px 4px 5px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.3)}.tk:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--paper)}
+.tk b{display:block;font:800 11.5px/1.25 var(--b);white-space:nowrap;letter-spacing:-.04em}.tk svg{width:23px;height:23px;margin:0 -1px;vertical-align:top}.tk div{min-height:23px;font-size:12px;line-height:23px}.tk u{display:block;height:7px;border-radius:4px;background:#d9c79c;overflow:hidden;margin-top:3px}.tk i{display:block;height:100%;transform-origin:left;background:#4aa84a}.tk.hot{animation:shake .12s infinite alternate}
+@keyframes shake{from{margin-left:-42px}to{margin-left:-38px}}
+.pr{margin:-15px 0 0;color:#fff;font:800 14px/1 var(--b);padding:6px 10px;border-radius:8px;white-space:nowrap;background:rgba(18,20,40,.86);translate:-50% 0}.pr.p0{box-shadow:0 0 0 2px var(--k)}.pr.p1{box-shadow:0 0 0 2px var(--m)}.pr.no{opacity:.75}.pr kbd{background:#fff;color:var(--ink);line-height:20px;min-width:20px;font-size:12px;padding:0 5px;margin:-3px 4px -3px -4px}
+.ga{width:50px;height:11px;margin:-5px 0 0 -25px;background:#20140f;border-radius:6px;padding:2px}.ga i{display:block;height:100%;border-radius:4px;background:#fff;transform-origin:left}.ga.ok i{background:#5fd35f}.ga.pf{box-shadow:0 0 0 3px #ffcf5a}.ga.pf i{background:#ffcf5a}.ga.bad i{background:var(--red)}
+.nm{translate:-50% -50%;color:#fff;font:800 13px/1 var(--b);padding:4px 8px;border-radius:7px;white-space:nowrap}.nm.p0{background:#c5351c}.nm.p1{background:#1277a0}.nm span{display:inline-flex;vertical-align:middle;margin:-3px 0 -3px 5px;background:#fff;border-radius:5px;padding:1px}.nm svg{width:17px;height:17px}
+.fl{translate:-50% -50%;font:400 22px/1.1 var(--d);color:#fff;text-align:center;white-space:nowrap;text-shadow:0 2px 0 var(--red),0 0 8px #000}.fl small{display:block;font-size:15px}
+.sa{translate:-50% -100%;background:#fff;border-radius:12px;padding:5px 12px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}.sa.g{background:#dcefc9}
+/* 結果 */
+#rStars{display:flex;justify-content:center;gap:10px}#rStars svg{width:62px;height:62px}#rMoney{font:400 42px/1 var(--d);margin:0;color:var(--red)}#rList{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0;text-align:left}#rList dd{margin:0;font-weight:800;text-align:right}
+.party{background:linear-gradient(90deg,transparent 55%,rgba(12,14,32,.6) 85%)}@media(min-aspect-ratio:13/10){.party .card{margin-right:4vw;width:min(420px,46vw)}}@media(max-aspect-ratio:13/10){.party .card{margin-bottom:10px}}
+/* タッチ */
+#touch>*{position:fixed;touch-action:none}#stick{left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.5)}#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff}
+#touch button{width:86px;height:86px;border-radius:50%;padding:0;font-size:17px;line-height:1.15}#ta{right:20px;bottom:74px;background:var(--red)}#tb{right:116px;bottom:22px}
+@media(max-width:760px),(max-height:480px){#day{display:none}.tk{width:60px;margin:-54px 0 0 -30px;padding:3px 2px 4px}@keyframes shake{from{margin-left:-32px}to{margin-left:-28px}}.tk b{font-size:9.5px}.tk svg{width:18px;height:18px}.tk div{min-height:18px;line-height:18px;font-size:10px}#sales{min-width:140px}.pr{font-size:12.5px;padding:5px 8px}#news p{font-size:16px}.nm{font-size:11px}}
+@media(max-height:480px){h2{font-size:23px}.card{padding:12px 18px;gap:7px}#rStars svg{width:40px;height:40px}#rMoney{font-size:30px}#talk p{padding:3px 12px;font-size:14px}.big{min-height:46px;font-size:18px}button{min-height:44px}.menu p{font-size:14px;margin:0}.menu{margin-block:4px 8px}#modes,.row{gap:6px}#combo{top:58px;font-size:18px}#tip{font-size:14px}#dayList{grid-template-columns:1fr 1fr}#days .card{width:min(680px,100%)}}
+@media(prefers-reduced-motion:reduce){h1 span,.tk.hot{animation:none}}

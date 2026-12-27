@@ -1,0 +1,28 @@
+// けすじーの森：つぎにやること、かくれんぼ
+const STEPS = [
+  [s => s.st.fish + s.st.bug > 0, t => `水べで魚を釣るか、あみで虫をとろう`], [s => s.st.sold > 0, () => '橋の東の「けすきち商店」で、とったものを売ろう'], [s => Object.keys(s.npc).length > 0, () => '森の住民に、話しかけてみよう'], [s => S.mus && Object.keys(s.mus).length > 0, () => '北の博物館に、魚か虫を寄贈しよう'],
+  [s => s.st.sumo || s.st.snow || s.st.hide || s.st.cup || s.st.fuku || s.st.soji, () => '広場の「けいじばん」で、相撲や雪合戦に出てみよう'.replace('雪合戦', typeof Snow === 'undefined' ? '大会' : Snow.ttl)],
+  [s => s.tools.includes('shovel'), () => '商店で「スコップ」を買おう。化石が掘れる'], [s => s.lv >= 1, s => `商店で、テントの代金を返そう（あと${yen(s.debt)}）`], [s => s.st.ramen > 0, () => '「麺処けすじー」（11時から）で、一杯食べよう'], [s => Object.keys(s.games).length > 0, () => '北東の「けすじーゲーセン」で、ゲームを遊ぼう'], [s => s.st.isle > 0, () => '南の桟橋から、船で離島へ行ってみよう'], [s => s.st.nood > 0, () => '家のキッチンか「麺処けすじー」で、ラーメンを考えよう']
+];
+const Hide = {
+  s: null, last: '',
+  hint() { const e = $('#hint'), q = G.mode === 'play' && S.seen.intro && !G.cup && !this.s && !Oni.s && !(G.room && ['hosp', 'isle'].includes(G.room.k)) && STEPS.find(x => !x[0](S)), t = q ? q[1](S) : ''; if (t === this.last) return; this.last = t; e.hidden = !t; e.innerHTML = t ? `<small>つぎは</small><span>${esc(t)}</span>` : ''; },
+  spots(n) { const l = World.objs.filter(o => o.t === 'tree' && (o.age ?? 4) >= 4 && o.k !== 'palm' && Math.abs(o.x - PLAZA.x) < 22 && o.z > -20 && o.z < 13).map(o => [o.x + (Math.random() < .5 ? -.5 : .5), o.z - .6]); for (const k in BLD) { const b = BLD[k]; for (const s of [-1, 1]) l.push([b.x + s * (b.w / 2 + .5), b.z - b.d / 2 + .3]); } const ok = l.filter(([x, z]) => waterD(x, z) < -.4 && !bldHit(x, z, .3) && Math.abs(x) < 31 && z > -25 && G.P.every(p => Math.hypot(p.x - x, p.z - z) > 6)), o = []; while (o.length < n && ok.length) { const c = ok.splice(Math.random() * ok.length | 0, 1)[0]; if (o.every(q => Math.hypot(q[0] - c[0], q[1] - c[1]) > 5)) o.push(c); } return o; },
+  async start(n) {
+    if (this.s || G.cup) return UI.say(null, 'いまは、ほかの遊びのまっさいちゅうだ！'); const who = VILL.slice().sort(() => Math.random() - .5).slice(0, 4), sp = this.spots(4); if (sp.length < 4) return UI.say(null, 'かくれる場所が、足りないようだ……。');
+    await UI.say(n || null, '4人が、森のどこかにかくれる。3分以内に、全員見つけよう！ 木のうしろや、建物のかげが、あやしいぞ。'); await UI.fade(async () => { this.s = { t: 180, l: who.map((k, i) => ({ k, x: sp[i][0], z: sp[i][1], f: 0 })) }; for (const q of this.s.l) { const v = G.N.find(a => a.k === q.k); v.on = true; v.go = null; v.x = q.x; v.z = q.z; v.ch.g.visible = true; } }, 'もーいいかい……'); UI.toast('もーいいよー！'); Snd.play('bell');
+  },
+  tick(dt) {
+    const s = this.s, e = $('#hosp'); if (!s) return; for (const q of s.l) { const v = G.N.find(a => a.k === q.k); if (q.f) continue; v.on = true; v.go = null; v.x = v.tx = q.x; v.z = v.tz = q.z; v.ch.g.visible = true; v.ch.g.position.set(q.x, 0, q.z); } if (!G.room && !G.busy && !UI.open) s.t -= dt; const m = Math.max(0, Math.ceil(s.t)), left = s.l.filter(q => !q.f).length, k = m + '|' + left; if (this.hk !== k || e.hidden) { this.hk = k; e.hidden = false; e.innerHTML = `<small>かくれんぼ</small><span>のこり <b>${left}</b>人　<b>${m / 60 | 0}:${String(m % 60).padStart(2, '0')}</b></span>`; }
+    if (s.t > 0 && !G.room) { let d = 99; for (const q of s.l) if (!q.f) for (const p of G.P) d = Math.min(d, Math.hypot(p.x - q.x, p.z - q.z)); if (d < 7 && (s.g = (s.g || 0) - dt) < 0) { s.g = 2.5 + Math.random() * 2; UI.toast(rnd(['クスクス……', 'ガサッ……', 'めっし……おっと。', 'シーッ……'])); Snd.play('talk'); } } if (s.t <= 0 && !G.busy && !UI.open) { const l = s.l.filter(q => !q.f); this.end(); Talk.run(async () => { Snd.play('miss'); await UI.say(null, '時間切れ！'); await UI.say({ ...NPC[l[0].k], k: l[0].k }, NPC[l[0].k].mute ? '×♪（木のうしろから、とくいげに出てきた）' : 'ここだよー！ ……ずっと、となりの木にいたのに。'); G.pay(100 * (4 - l.length) + 100); }); }
+  },
+  end() { this.s = null; $('#hosp').hidden = true; this.hk = ''; },
+  async found(n) { const s = this.s, q = s.l.find(a => a.k === n.k); q.f = 1; Snd.play('catch'); n.ch.play('happy', 1.5); await UI.say(n, n.mute ? '×！？（みつかった！ という顔をしている）' : rnd(['うわっ、みつかった！', 'なんで、わかったの！？ ……顔？ そっか、顔か。', '息を、止めてたのに……！', 'かくれるのに夢中で、寝てた。'])); if (s.l.every(a => a.f)) { const m = 800 + Math.ceil(s.t) * 6, f = !S.gday.hide; S.gday.hide = 1; S.st.hide = (S.st.hide || 0) + 1; const t = Math.ceil(180 - s.t); this.end(); Snd.play('rare'); G.P.forEach(p => p.ch.play('happy', 2)); G.pay(f ? m : 300); s.l.forEach(a => { const r = S.npc[a.k]; if (r) r.f = (r.f || 0) + 1; }); await UI.say(null, `全員みつけた！（${t}秒）\nごほうびに、${yen(f ? m : 300)}もらった！ みんなと、すこし仲よくなった。`); } }
+};
+{
+  const st = Talk.start, sp = G.step, on = G.outNow, op = G.open; Talk.start = function (n, p) { if (Hide.s && Hide.s.l.some(q => q.k === n.k && !q.f)) return this.run(() => Hide.found(n)); if (Hide.s && !Hide.s.l.some(q => q.k === n.k)) return this.run(() => UI.say(n, n.mute ? '×……。（知らんぷりをしている）' : 'え、だれか？ ……見てないよ。ほんとに、見てないよ。')); return st.call(this, n, p); };
+  const hi = Hosp.intro, ct = Extra.contest; Hosp.intro = function (n) { return Hide.s ? UI.say(n, 'か、かくれんぼの途中ですよね？ ……ここには、だれも、いません。たぶん。') : hi.call(this, n); }; Extra.contest = function (k) { return Hide.s ? UI.say(null, 'いまは、かくれんぼのまっさいちゅうだ！') : ct.call(this, k); };
+  G.outNow = function (k) { return Hide.s && Hide.s.l.some(q => q.k === k) ? true : on.call(this, k); };
+  G.step = function (dt, i) { sp.call(this, dt, i); if (this.mode !== 'play') return; if (Hide.s) Hide.tick(dt); if ((this.hintT = (this.hintT || 0) - dt) < 0) { this.hintT = 1; Hide.hint(); } }; G.open = function (...a) { if (Hide.s) Hide.end(); Hide.last = '-'; return op.apply(this, a); };
+}
+GOALS.push(['hide', '見つけの名人', 'かくれんぼで、全員を見つける', s => s.st.hide >= 1, 2000]);
